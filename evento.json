@@ -1,0 +1,141 @@
+{
+  "slug": "xv-sandra-patricia",
+  "tipo": "xv",
+  "titulo": "XV años de Sandra Patricia",
+  "fecha_hora": "2027-01-22T19:30:00-05:00",
+  "fecha_fin": "2027-01-23T00:30:00-05:00",
+  "plantilla": "lienzo",
+  "estado": "borrador",
+  "rsvp_sin_codigo": true,
+  "config": {
+    "idioma": "es",
+    "nombres": {
+      "principal": "Sandra Patricia",
+      "conector": "&"
+    },
+    "colores": {
+      "fondo": "#fef3e2",
+      "texto": "#064636",
+      "acento": "#064636",
+      "detalle": "#b58bc6"
+    },
+    "fuentes": {
+      "script": "Great Vibes",
+      "titulo": "Cormorant Garamond",
+      "texto": "Montserrat"
+    },
+    "adornos": {
+      "fondo": "media/flores-salvia.jpg"
+    },
+    "contacto_whatsapp": "+507 6417-4009",
+    "compartir": {
+      "titulo": "Sandra Patricia · Mis XV",
+      "descripcion": "22.01.2027 · 7:30 p. m. · Área social de Quintas de Versalles",
+      "imagen": "media/vista-previa.jpg"
+    },
+    "css_extra": "estilo-extra.css",
+    "secciones": [
+      {
+        "tipo": "portada",
+        "foto": "media/principal.jpg",
+        "antetitulo": "Mis XV años",
+        "texto": "Una noche para recordar toda la vida.",
+        "boton": "Abrir invitación",
+        "nombre_en_foto": "Sandra Patricia"
+      },
+      {
+        "tipo": "musica",
+        "archivo": "media/falling-behind.mp3",
+        "titulo": "Falling Behind · Laufey"
+      },
+      {
+        "tipo": "invitacion",
+        "titulo": "Te invito",
+        "texto": "Quiero compartir contigo la alegría de mis quince años en una noche muy especial."
+      },
+      {
+        "tipo": "cuenta_regresiva",
+        "titulo": "Faltan",
+        "subtitulo": "para mi gran noche"
+      },
+      {
+        "tipo": "lugares",
+        "titulo": "Lugar y hora",
+        "items": [
+          {
+            "nombre": "Viernes 22 de enero",
+            "hora": "7:30 p. m.",
+            "lugar": "Área social de Quintas de Versalles",
+            "mapa": "https://www.google.com/maps/search/?api=1&query=Quintas+de+Versalles+Panam%C3%A1"
+          }
+        ]
+      },
+      {
+        "tipo": "galeria",
+        "titulo": "Mis momentos",
+        "fotos": [
+          "media/collage.jpg"
+        ]
+      },
+      {
+        "tipo": "vestimenta",
+        "titulo": "Dress Code",
+        "codigo": "Casual elegante",
+        "ilustracion": "media/pareja-dresscode.jpg",
+        "paleta_titulo": "Usa colores neutros",
+        "nota": "Prohibido usar colores neón y muy vivos.",
+        "colores_reservados": [
+          {
+            "nombre": "Beige",
+            "hex": "#d9c7a7"
+          },
+          {
+            "nombre": "Champaña",
+            "hex": "#ecdcc0"
+          },
+          {
+            "nombre": "Salvia",
+            "hex": "#b7c2a4"
+          },
+          {
+            "nombre": "Gris",
+            "hex": "#a9a7a2"
+          },
+          {
+            "nombre": "Café",
+            "hex": "#8b6f58"
+          }
+        ]
+      },
+      {
+        "tipo": "obsequios",
+        "titulo": "Lluvia de sobres",
+        "texto": "Tu presencia es mi mejor regalo. Si deseas tener un detalle conmigo, habrá lluvia de sobres. También puedes hacerlo así:",
+        "botones": true,
+        "banco": {
+          "titular": "Sandra Patricia Lozano Solórzano",
+          "banco": "Banco General",
+          "tipo": "Ahorros",
+          "numero": "0469999298104"
+        },
+        "yappy": "+507 6417-4009"
+      },
+      {
+        "tipo": "rsvp",
+        "solo_whatsapp": true,
+        "texto_invita": "Confírmame por WhatsApp si me acompañas",
+        "texto_boton": "Confirmar",
+        "formulario_whatsapp": true
+      },
+      {
+        "tipo": "cierre",
+        "titulo": "¡Te espero!",
+        "texto": "Gracias por ser parte de esta noche tan especial."
+      }
+    ],
+    "efectos": {
+      "petalos": 16,
+      "mariposas": 4
+    }
+  }
+}

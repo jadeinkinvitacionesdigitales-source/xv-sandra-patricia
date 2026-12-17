@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel de invitados · Sandra Patricia</title>
+<style>
+  :root { --fondo:#064636; --tarjeta:#0c5a46; --texto:#fef3e2; --oro:#d5b9e6; --acento:#7d5a92; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, "Segoe UI", Montserrat, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font: 400 30px Georgia, "Times New Roman", serif; margin: 0 0 6px; color: var(--oro); }
+  h2 { font: 400 22px Georgia, "Times New Roman", serif; margin: 0 0 12px; }
+  .nota { font-size: 14px; opacity: .8; margin: 0 0 22px; }
+  .card { background: var(--tarjeta); border: 1px solid rgba(213,185,230,.4); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 14px; }
+  input[type=text], input.enlace { width: 100%; margin-top: 6px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(244,241,232,.3); background: #064636; color: var(--texto); font-family: inherit; font-size: 16px; }
+  .campo-puestos { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .campo-puestos > span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--oro); background: transparent; color: var(--oro); font-size: 22px; cursor: pointer; }
+  .stepper output { min-width: 36px; text-align: center; font-size: 22px; }
+  .rapidos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .rapidos button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(244,241,232,.4); background: transparent; color: var(--texto); cursor: pointer; font-size: 14px; }
+  .rapidos button[aria-pressed=true] { background: var(--oro); color: #064636; border-color: var(--oro); }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 999px; border: 0; background: var(--acento); color: var(--texto); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; text-decoration: none; }
+  .btn.sec { background: transparent; border: 1px solid rgba(244,241,232,.4); }
+  .btn.verde { background: #1f7a4d; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .acciones .btn { padding: 8px 12px; font-size: 12px; letter-spacing: .06em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-top: 1px solid rgba(244,241,232,.15); padding: 14px 0; }
+  li:first-child { border-top: 0; padding-top: 0; }
+  .fila-titulo { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; }
+  .fila-titulo small { opacity: .75; font-size: 13px; white-space: nowrap; }
+  .vacio { opacity: .75; margin: 0; }
+  .aviso { font-size: 13px; color: var(--oro); min-height: 18px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel de invitados</h1>
+  <p class="nota">Crea un enlace por invitado con su nombre y los puestos reservados. La lista se guarda solo en este dispositivo.</p>
+
+  <section class="card">
+    <form id="form" autocomplete="off">
+      <label>Nombre del invitado
+        <input type="text" id="nombre" maxlength="120" placeholder="Ej. Familia Romero" required>
+      </label>
+      <div class="campo-puestos">
+        <span>Puestos</span>
+        <div class="stepper">
+          <button type="button" id="menos" aria-label="Quitar un puesto">−</button>
+          <output id="cantidad" aria-live="polite">1</output>
+          <button type="button" id="mas" aria-label="Agregar un puesto">+</button>
+        </div>
+      </div>
+      <div class="rapidos" id="rapidos"></div>
+      <button class="btn" type="submit">Crear enlace</button>
+    </form>
+
+    <div id="resultado" hidden style="margin-top:20px">
+      <p style="margin:0 0 6px">Enlace listo para <strong id="resNombre"></strong>:</p>
+      <input class="enlace" id="resEnlace" readonly>
+      <div class="acciones" id="resAcciones"></div>
+      <p class="aviso" id="aviso"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Invitaciones creadas</h2>
+    <p class="vacio" id="vacio">Todavía no hay invitaciones creadas en este dispositivo.</p>
+    <ul id="lista"></ul>
+  </section>
+</main>
+
+<script>
+const EVENTO = {
+  titulo: 'XV años de Sandra Patricia',
+  fecha: 'viernes 22 de enero de 2027',
+  hora: '7:30 p. m.',
+  lugar: 'Área social de Quintas de Versalles'
+};
+const CLAVE = 'panelInvitados-xv-sandra-patricia';
+const PUESTOS_RAPIDOS = [1, 2, 3, 4, 5, 6];
+
+let puestos = 1;
+let lista = [];
+try { lista = JSON.parse(localStorage.getItem(CLAVE) || '[]'); } catch (e) { lista = []; }
+
+const $ = (id) => document.getElementById(id);
+
+function guardar() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(lista)); } catch (e) { /* almacenamiento lleno o bloqueado */ }
+}
+
+// Enlace personal: la carpeta donde está este panel + ?n=Nombre&p=N
+function enlacePara(nombre, p) {
+  const u = new URL('./', location.href);
+  u.search = '';
+  u.hash = '';
+  u.searchParams.set('n', nombre);
+  u.searchParams.set('p', String(p));
+  return u.toString();
+}
+
+function mensajePara(nombre, p, url) {
+  const etiqueta = p === 1 ? 'puesto reservado' : 'puestos reservados';
+  return `Hola ${nombre}, con mucho cariño te invito a mis XV años, soy Sandra Patricia: ${EVENTO.fecha}, ${EVENTO.hora}, ${EVENTO.lugar}. Tienes ${p} ${etiqueta}. Tu invitación: ${url}`;
+}
+
+function whatsapp(texto) {
+  return 'https://wa.me/?text=' + encodeURIComponent(texto);
+}
+
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => { $('aviso').textContent = ''; }, 2500);
+}
+
+async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    avisar('Enlace copiado.');
+  } catch (e) {
+    const campo = $('resEnlace');
+    campo.select();
+    avisar('Selecciona el enlace y cópialo a mano.');
+  }
+}
+
+function boton(texto, clase, alHacerClic) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn ' + (clase || '');
+  b.textContent = texto;
+  b.addEventListener('click', alHacerClic);
+  return b;
+}
+
+function enlaceBoton(texto, href, clase) {
+  const a = document.createElement('a');
+  a.className = 'btn ' + (clase || '');
+  a.textContent = texto;
+  a.href = href;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  return a;
+}
+
+function pintarPuestos() {
+  $('cantidad').textContent = String(puestos);
+  document.querySelectorAll('#rapidos button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.p) === puestos));
+  });
+}
+
+function pintarRapidos() {
+  const cont = $('rapidos');
+  PUESTOS_RAPIDOS.forEach((p) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.p = String(p);
+    b.textContent = p + (p === 1 ? ' puesto' : ' puestos');
+    b.addEventListener('click', () => { puestos = p; pintarPuestos(); });
+    cont.appendChild(b);
+  });
+  pintarPuestos();
+}
+
+function mostrarResultado(inv) {
+  $('resultado').hidden = false;
+  $('resNombre').textContent = inv.nombre;
+  $('resEnlace').value = inv.url;
+  const acc = $('resAcciones');
+  acc.replaceChildren(
+    boton('Copiar enlace', 'sec', () => copiar(inv.url)),
+    enlaceBoton('WhatsApp', whatsapp(mensajePara(inv.nombre, inv.puestos, inv.url)), 'verde'),
+    enlaceBoton('Ver invitación', inv.url, 'sec')
+  );
+}
+
+function pintarLista() {
+  const ul = $('lista');
+  ul.replaceChildren();
+  $('vacio').hidden = lista.length > 0;
+  lista.forEach((inv, i) => {
+    const li = document.createElement('li');
+    const titulo = document.createElement('div');
+    titulo.className = 'fila-titulo';
+    const nombre = document.createElement('strong');
+    nombre.textContent = inv.nombre;
+    const cuantos = document.createElement('small');
+    cuantos.textContent = inv.puestos + (inv.puestos === 1 ? ' puesto' : ' puestos');
+    titulo.append(nombre, cuantos);
+    const acc = document.createElement('div');
+    acc.className = 'acciones';
+    acc.append(
+      boton('Copiar', 'sec', () => copiar(inv.url)),
+      enlaceBoton('WhatsApp', whatsapp(mensajePara(inv.nombre, inv.puestos, inv.url)), 'verde'),
+      enlaceBoton('Ver', inv.url, 'sec'),
+      boton('Eliminar', 'sec', () => {
+        if (!confirm('¿Eliminar a ' + inv.nombre + ' de la lista? El enlace dejará de mostrar su nombre en la lista de este dispositivo.')) return;
+        lista.splice(i, 1);
+        guardar();
+        pintarLista();
+      })
+    );
+    li.append(titulo, acc);
+    ul.appendChild(li);
+  });
+}
+
+$('menos').addEventListener('click', () => { puestos = Math.max(1, puestos - 1); pintarPuestos(); });
+$('mas').addEventListener('click', () => { puestos = Math.min(20, puestos + 1); pintarPuestos(); });
+
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nombre = $('nombre').value.trim().slice(0, 120);
+  if (!nombre) { $('nombre').focus(); return; }
+  const inv = { nombre, puestos, url: enlacePara(nombre, puestos), creado: Date.now() };
+  lista.unshift(inv);
+  guardar();
+  mostrarResultado(inv);
+  pintarLista();
+  $('nombre').value = '';
+  $('nombre').focus();
+});
+
+pintarRapidos();
+pintarLista();
+</script>
+</body>
+</html>

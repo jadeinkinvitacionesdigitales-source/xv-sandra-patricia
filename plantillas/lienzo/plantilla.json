@@ -1,0 +1,63 @@
+{
+  "nombre": "Lienzo (neutro, se viste con la biblioteca)",
+  "tipos": [
+    "boda",
+    "xv",
+    "cumple",
+    "graduacion",
+    "aniversario",
+    "bautizo",
+    "otro"
+  ],
+  "fuentes_url": "https://fonts.googleapis.com/css2?family=Parisienne&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap",
+  "fuentes_incluidas": [
+    "Parisienne",
+    "Cormorant Garamond",
+    "Montserrat"
+  ],
+  "encabezado": false,
+  "portada": "tarjeta",
+  "animaciones": true,
+  "variables": {
+    "fondo": "--fondo",
+    "texto": "--texto",
+    "acento": "--acento",
+    "detalle": "--detalle"
+  },
+  "variables_fuentes": {
+    "titulo": "--f-titulo",
+    "texto": "--f-texto",
+    "script": "--f-script"
+  },
+  "colores_defecto": {
+    "fondo": "#faf7f2",
+    "texto": "#4a4038",
+    "acento": "#8a6a4f",
+    "detalle": "#c9a97e"
+  },
+  "orden": [
+    "sobre",
+    "portada",
+    "musica",
+    "frase",
+    "padres",
+    "nosotros",
+    "invitacion",
+    "historia",
+    "cuenta_regresiva",
+    "calendario",
+    "galeria",
+    "lugares",
+    "itinerario",
+    "puestos",
+    "rsvp",
+    "obsequios",
+    "vestimenta",
+    "aviso",
+    "hospedaje",
+    "playlist",
+    "album",
+    "contacto",
+    "cierre"
+  ]
+}

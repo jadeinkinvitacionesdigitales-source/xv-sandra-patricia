@@ -1,0 +1,908 @@
+/* ============================================================
+   PLANTILLA "LIENZO"
+   Diseño neutro: toma TODO del evento (colores, fuentes y adornos
+   de la biblioteca: fondo, esquina y separador). Se basa en Jardín
+   Salvia: tarjeta de portada, títulos manuscritos y bloques de color.
+   ============================================================ */
+:root {
+  --fondo: #faf7f2;         /* fondo de página */
+  --texto: #4a4a44;         /* gris cálido para textos */
+  --acento: #8a6a4f;        /* botones y bloques de color */
+  --detalle: #c9a97e;         /* ramitas, corazones y detalles */
+  --linea: color-mix(in srgb, var(--detalle) 45%, transparent);
+  --f-script: "Parisienne", cursive;
+  --f-titulo: "Cormorant Garamond", serif;
+  --f-texto: "Montserrat", sans-serif;
+  --boton-musica: var(--acento);
+  --ancho: 520px;
+}
+
+#invitacion * { box-sizing: border-box; }
+#invitacion :where(h1, h2, h3, p, ul, ol, blockquote, figure, fieldset, table) { margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body.invitacion {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--f-texto);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+}
+#invitacion { overflow-x: hidden; }
+#invitacion a { color: inherit; }
+#invitacion img { max-width: 100%; }
+
+/* Cada sección: columna angosta centrada (se ve igual en celular y computadora) */
+.sec {
+  position: relative;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 56px 24px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.sec p + p { margin-top: 10px; }
+
+/* Títulos en letra manuscrita, con una ramita debajo */
+.sec-titulo {
+  font-family: var(--f-script);
+  font-weight: 400;
+  font-size: clamp(34px, 9vw, 44px);
+  line-height: 1.2;
+  color: var(--texto);
+}
+.sec-titulo::after {
+  content: "";
+  display: block;
+  width: 110px;
+  height: 33px;
+  margin: 10px auto 18px;
+  background: var(--detalle);
+  -webkit-mask: url("img/ramita.svg") center / contain no-repeat;
+  mask: url("img/ramita.svg") center / contain no-repeat;
+}
+
+/* Aparecer suavemente al bajar */
+.aparece { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+.aparece.visible { opacity: 1; transform: none; }
+
+/* Adornos de eucalipto (toman el color "Detalles") */
+.adorno {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  background: var(--detalle);
+  -webkit-mask: url("img/rama.svg") center / contain no-repeat;
+  mask: url("img/rama.svg") center / contain no-repeat;
+  opacity: .85;
+  pointer-events: none;
+}
+.adorno-izq { top: -20px; left: -40px; }
+.adorno-der { top: -20px; right: -40px; transform: scaleX(-1); }
+.adorno-abajo { bottom: -30px; right: -50px; transform: rotate(180deg); width: 170px; height: 170px; opacity: .6; }
+
+/* Adornos propios del evento (Generador › paso 8): reemplazan al eucalipto */
+/* El fondo queda quieto detrás mientras se baja (funciona también en iPhone) */
+body.con-fondo::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--fondo) var(--img-fondo) center / cover no-repeat;
+}
+.con-fondo .tarjeta { background: none; }
+.con-esquina .adorno {
+  -webkit-mask: none;
+  mask: none;
+  background: var(--img-esquina) center / contain no-repeat;
+  opacity: 1;
+  width: 190px;
+  height: 230px;
+}
+.con-esquina .adorno-izq { display: none; }
+.con-esquina .adorno-der { top: -34px; right: -44px; left: auto; transform: rotate(180deg); }
+.con-esquina .adorno-abajo { bottom: -24px; left: -44px; right: auto; transform: none; }
+.con-separador .sec-titulo::after {
+  -webkit-mask: none;
+  mask: none;
+  background: var(--img-separador) center / contain no-repeat;
+  width: 170px;
+  height: 70px;
+}
+
+/* Foto vacía (mientras no se sube) */
+.foto-vacia {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--detalle) 55%, #fff), var(--acento));
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+/* ---------- Portada: tarjeta + foto ---------- */
+.sec-portada { padding: 0; max-width: none; }
+.tarjeta {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 120px 28px 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #fff 0%, transparent 70%);
+}
+.tarjeta .antetitulo { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
+.tarjeta-nombres { display: flex; flex-direction: column; align-items: center; font-weight: 400; }
+.tarjeta-nombres .nombre {
+  font-family: var(--f-script);
+  font-size: clamp(50px, 15vw, 72px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+/* Espacio para las colas de letras como "y" o "g" antes de los apellidos */
+.tarjeta-nombres .nombre:has(+ .apellido) { padding-bottom: 18px; }
+.tarjeta-nombres .apellido {
+  font-size: 11px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+.tarjeta-nombres .y {
+  font-family: var(--f-titulo);
+  font-style: italic;
+  font-size: 26px;
+  color: var(--detalle);
+  margin: 2px 0;
+}
+.tarjeta-texto { font-family: var(--f-titulo); font-style: italic; font-size: 20px; line-height: 1.5; max-width: 340px; }
+.tarjeta-fecha { width: 100%; max-width: 360px; margin-top: 8px; }
+.tarjeta-hora { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; }
+.fila-fecha {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0;
+}
+.fila-fecha .lado {
+  border-top: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  padding: 7px 0;
+  font-size: 12px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.dia-grande { font-family: var(--f-titulo); font-size: 64px; line-height: 1; font-weight: 400; }
+.tarjeta-anio { font-family: var(--f-titulo); font-size: 22px; letter-spacing: .3em; }
+
+/* Botón, nota y despedida de la portada */
+#invitacion .boton-entrar { margin-top: 10px; max-width: 100%; }
+.tarjeta-nota { font-size: 12px; line-height: 1.7; max-width: 320px; }
+.tarjeta-despedida { font-family: var(--f-script); font-size: 40px; line-height: 1.2; }
+
+/* Página de entrada: la tarjeta tapa todo hasta tocar el botón */
+body.invitacion-cerrada { overflow: hidden; }
+.tarjeta.tarjeta-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  max-width: none;
+  overflow-y: auto;
+  padding: 90px 28px 70px;
+  gap: 14px;
+  justify-content: safe center; /* si no cabe, empieza arriba en vez de cortarse */
+  background: var(--fondo) var(--img-fondo, none) center / cover no-repeat;
+  transition: opacity .8s ease, transform .8s ease;
+}
+.tarjeta-entrada > :not(.adorno, .boton) { width: 100%; max-width: 460px; }
+.tarjeta.tarjeta-entrada.abriendo { opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+.sec-portada .hero-foto {
+  position: relative;
+  max-width: var(--ancho);
+  margin: 0 auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.sec-portada .hero-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sec-portada .hero-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 45%);
+  pointer-events: none;
+}
+.sello {
+  position: absolute;
+  z-index: 1;
+  top: 9%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 46%;
+  max-height: 30%;
+}
+.sello-letras {
+  font-family: var(--f-titulo);
+  font-size: clamp(64px, 20vw, 104px);
+  line-height: 1;
+  color: #fff;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .3);
+}
+
+/* ---------- Música ---------- */
+.musica-texto { font-family: var(--f-titulo); font-style: italic; font-size: 19px; }
+.musica-cancion { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-top: 12px !important; }
+.sec-musica .musica-texto { font-family: var(--f-texto); font-style: normal; font-size: 13px; }
+.musica-progreso {
+  width: min(240px, 80%);
+  height: 2px;
+  margin: 16px auto 0;
+  background: var(--linea);
+  border-radius: 2px;
+}
+.musica-progreso span { display: block; width: 0; height: 100%; background: var(--acento); border-radius: 2px; }
+/* Botón en forma de corazón con ⏮ ⏭ a los lados (solo adorno) */
+#invitacion .boton-musica {
+  position: relative;
+  width: 66px;
+  height: 60px;
+  min-height: 0;
+  padding: 0;
+  margin: 16px auto 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--acento);
+  box-shadow: none;
+  -webkit-mask: url("img/corazon.svg") center / contain no-repeat;
+  mask: url("img/corazon.svg") center / contain no-repeat;
+}
+.sec-musica .boton-musica + .musica-cancion { margin-top: 8px !important; }
+.sec-musica::after {
+  content: "⏮\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0⏭";
+  display: block;
+  margin-top: -40px;
+  font-size: 11px;
+  color: var(--detalle);
+  pointer-events: none;
+}
+.musica-etiqueta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.musica-icono {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: -4px auto 0 27px;
+  border-left: 14px solid #fff;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.sonando .musica-icono { width: 12px; height: 16px; margin: -4px auto 0; border: 0; border-left: 4px solid #fff; border-right: 4px solid #fff; }
+
+/* ---------- Frase, invitación, padres ---------- */
+.sec-frase blockquote p { font-family: var(--f-titulo); font-style: italic; font-size: 21px; line-height: 1.55; }
+.sec-frase cite { display: block; margin-top: 12px; font-style: normal; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--acento); }
+/* Línea vertical bajo el versículo y anillos sobre "Con la bendición de…" */
+.sec-frase::after { content: ""; display: block; width: 1px; height: 46px; margin: 26px auto -30px; background: var(--texto); opacity: .45; }
+.sec-padres::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 32px;
+  margin: 0 auto 18px;
+  background: var(--detalle);
+  -webkit-mask: url("img/anillos.svg") center / contain no-repeat;
+  mask: url("img/anillos.svg") center / contain no-repeat;
+}
+.sec-padres .sec-titulo { font-family: var(--f-titulo); font-size: 18px; line-height: 1.5; letter-spacing: .12em; text-transform: uppercase; }
+.sec-invitacion .sec-titulo { font-family: var(--f-texto); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; }
+.sec-padres .sec-titulo::after, .sec-invitacion .sec-titulo::after { margin-bottom: 8px; }
+.sec-padres p { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+/* Padres en parejas: "Nombre & Nombre", y un espacio antes de la siguiente pareja */
+.lista { list-style: none; }
+.lista li { font-family: var(--f-script); font-size: 30px; line-height: 1.4; }
+.lista li:nth-child(odd):not(:last-child)::after { content: "&"; display: block; font-family: var(--f-titulo); font-size: 18px; color: var(--detalle); }
+.lista li:nth-child(even) { margin-bottom: 26px; }
+
+/* ---------- Nosotros: foto con bordes de papel rasgado ---------- */
+.sec-nosotros { padding-top: 0; }
+.nosotros-foto { margin: 0 -24px; }
+.nosotros-foto img, .nosotros-foto .foto-vacia {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  height: auto;
+  object-fit: cover;
+  -webkit-mask: url("img/rasgado.svg") center / 100% 100% no-repeat;
+  mask: url("img/rasgado.svg") center / 100% 100% no-repeat;
+}
+.nosotros-antetitulo { margin-top: 30px; font-family: var(--f-titulo); font-size: 20px; letter-spacing: .2em; text-transform: uppercase; }
+.nosotros-nombres { display: flex; flex-direction: column; align-items: center; font-weight: 400; margin-top: 6px; }
+.nosotros-nombres .nombre { font-family: var(--f-script); font-size: clamp(48px, 14vw, 64px); line-height: 1.15; }
+.nosotros-nombres .y { font-family: var(--f-titulo); font-size: 22px; color: var(--detalle); line-height: 1; }
+.nosotros-texto { margin-top: 16px; }
+
+/* ---------- Monograma (calendario) ---------- */
+.monograma-sec { display: block; margin: 0 auto 18px; }
+img.monograma-sec { max-width: 140px; }
+.monograma-letras { font-family: var(--f-titulo); font-size: 64px; line-height: 1; color: var(--acento); letter-spacing: .04em; }
+.monograma-y { font-size: .45em; color: var(--detalle); margin: 0 .2em; vertical-align: middle; }
+.texto-invitacion { font-family: var(--f-titulo); font-size: 20px; line-height: 1.6; }
+
+/* ---------- Nuestra historia: fotos en arco ---------- */
+.historia { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.historia + .historia { margin-top: 40px; }
+.historia img, .historia .foto-vacia {
+  order: -1;
+  width: 78%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  object-fit: cover;
+  border-radius: 999px 999px 0 0;
+  box-shadow: 0 0 0 8px var(--fondo), 0 0 0 9px var(--linea);
+}
+.historia .cuando { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--acento); }
+.historia h3 { font-family: var(--f-titulo); font-weight: 500; font-size: 22px; }
+.historia .bloque p { font-family: var(--f-titulo); font-size: 18px; line-height: 1.65; }
+
+/* ---------- Cuenta regresiva ---------- */
+/* "Comenzó la cuenta regresiva / para nuestro matrimonio" y números 98:20:31:22 */
+.sec-cuenta_regresiva .sec-titulo { font-family: var(--f-titulo); font-size: 20px; letter-spacing: .14em; text-transform: uppercase; }
+.sec-cuenta_regresiva .sec-titulo::after { display: none; }
+.cr-subtitulo { font-family: var(--f-script); font-size: 24px; color: var(--detalle); margin-bottom: 18px; }
+.cuenta-regresiva { display: flex; justify-content: center; }
+.cuenta-regresiva div { flex: 0 1 auto; }
+.cuenta-regresiva span {
+  position: relative;
+  z-index: 0;
+  display: block;
+  font-family: var(--f-texto);
+  font-weight: 300;
+  font-size: clamp(36px, 11.5vw, 50px);
+  line-height: 1.1;
+  color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+.cuenta-regresiva div:not(:last-child) span::after { content: ":"; }
+/* Los segundos van sobre un corazón */
+.cuenta-regresiva div:last-child span { color: #fff; }
+.cuenta-regresiva div:last-child span::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px -12px -16px;
+  background: var(--detalle);
+  -webkit-mask: url("img/corazon.svg") center / contain no-repeat;
+  mask: url("img/corazon.svg") center / contain no-repeat;
+}
+.cuenta-regresiva small { display: block; margin-top: 8px; padding-right: .6em; font-size: 10px; letter-spacing: .06em; }
+.cr-final { font-family: var(--f-script); font-size: 38px; color: var(--acento); }
+
+/* ---------- Calendario del mes ---------- */
+#invitacion .mes { width: 100%; max-width: 360px; margin: 0 auto; border-collapse: collapse; font-size: 13px; }
+.mes caption {
+  font-family: var(--f-titulo);
+  font-size: 24px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  padding-bottom: 14px;
+}
+.mes th { font-weight: 500; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--acento); padding-bottom: 8px; }
+.mes td { height: 40px; color: color-mix(in srgb, var(--texto) 70%, transparent); }
+.mes .dia-evento { position: relative; color: #fff; font-weight: 500; }
+.mes .dia-evento::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  background: var(--acento);
+  -webkit-mask: url("img/corazon.svg") center / contain no-repeat;
+  mask: url("img/corazon.svg") center / contain no-repeat;
+}
+.mes .dia-evento { z-index: 0; }
+.sec-calendario .rsvp-acciones { margin-top: 24px; }
+.sec-calendario .sec-titulo { font-family: var(--f-texto); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+/* Iniciales más arriba y separadas del título */
+.sec-calendario .monograma-sec { padding-bottom: 38px; transform: translateY(-18px); }
+
+/* ---------- Galería: fotos grandes, una debajo de otra ---------- */
+.galeria-fotos { display: flex; flex-direction: column; gap: 18px; padding: 0 6px; }
+.galeria-fotos > * {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+}
+.galeria-subir { margin-top: 24px; }
+
+/* ---------- Lugar ---------- */
+.mascota { display: none; }
+/* Flor arriba, luego "Día de la boda" y luego cada lugar (sin la fecha) */
+.evento .dia { display: none; }
+.sec-lugares .sec-titulo { display: flex; flex-direction: column; align-items: center; }
+.sec-lugares .sec-titulo::after { order: -1; margin: 0 auto 14px; }
+.evento .detalle { display: none; }
+.momento { margin-top: 30px; }
+.momento + .momento { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--linea); }
+.momento > img, .momento > .foto-vacia { aspect-ratio: 4 / 3; height: auto; border-radius: 6px; margin-bottom: 18px; object-fit: cover; }
+.momento h3 { font-family: var(--f-titulo); font-weight: 400; font-size: 30px; letter-spacing: .04em; }
+.momento p { font-size: 13px; line-height: 1.9; }
+.mapa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: 8px;
+  margin-top: 22px;
+  box-shadow: 0 0 0 1px var(--linea);
+}
+
+/* ---------- Itinerario: línea de tiempo con corazones ---------- */
+.itinerario-lista { list-style: none; position: relative; max-width: 320px; margin: 0 auto; }
+.itinerario-lista::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 50%;
+  width: 1px;
+  background: var(--detalle);
+}
+.itinerario-lista li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: center;
+  padding: 16px 0;
+}
+.itinerario-lista li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  background: var(--acento);
+  -webkit-mask: url("img/corazon.svg") center / contain no-repeat;
+  mask: url("img/corazon.svg") center / contain no-repeat;
+}
+.itinerario-lista .actividad { text-align: right; font-size: 11px; line-height: 1.6; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+.itinerario-lista .hora { text-align: left; font-family: var(--f-titulo); font-size: 20px; }
+
+/* ---------- Bloques verde salvia (regalos, vestimenta, aviso) ---------- */
+.sec-obsequios, .sec-vestimenta, .sec-aviso { padding: 64px 42px; }
+.sec-obsequios > *, .sec-vestimenta > *, .sec-aviso > * { position: relative; }
+.sec-obsequios::before, .sec-vestimenta::before, .sec-aviso::before {
+  content: "";
+  position: absolute;
+  inset: 20px 16px;
+  background: var(--acento);
+  border-radius: 14px;
+}
+.sec-obsequios, .sec-vestimenta, .sec-aviso { color: #fff; }
+.sec-obsequios .sec-titulo, .sec-vestimenta .sec-titulo, .sec-aviso .sec-titulo { color: #fff; }
+.sec-obsequios .sec-titulo::after, .sec-vestimenta .sec-titulo::after, .sec-aviso .sec-titulo::after,
+.con-separador :is(.sec-obsequios, .sec-vestimenta, .sec-aviso) .sec-titulo::after {
+  width: 110px;
+  height: 33px;
+  background: #fff;
+  -webkit-mask: url("img/ramita.svg") center / contain no-repeat;
+  mask: url("img/ramita.svg") center / contain no-repeat;
+  opacity: .8;
+}
+.vestimenta-codigo { font-family: var(--f-titulo); font-size: 24px; letter-spacing: .3em; text-transform: uppercase; margin-top: -10px; }
+/* Ilustración de la ropa sobre un arco claro (se ve bien aunque la ropa sea oscura) */
+.vestimenta-ilustracion {
+  display: block;
+  width: 210px;
+  height: 250px;
+  margin: 0 auto 22px;
+  padding: 22px 26px 0;
+  object-fit: contain;
+  object-position: bottom;
+  background: var(--fondo);
+  border-radius: 999px 999px 0 0;
+}
+#invitacion .sec-vestimenta .sec-titulo::after, #invitacion .sec-vestimenta::after { display: none; }
+.sec-vestimenta .vestimenta-codigo { margin-top: 6px; }
+.sec-vestimenta p:not(.vestimenta-codigo) { font-family: var(--f-titulo); font-size: 17px; line-height: 1.6; }
+/* Flor dibujada al final del bloque */
+.sec-vestimenta::after {
+  content: "";
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 40px;
+  margin: 14px auto 0;
+  background: #fff;
+  opacity: .8;
+  -webkit-mask: url("img/ramita.svg") center / contain no-repeat;
+  mask: url("img/ramita.svg") center / contain no-repeat;
+}
+.sec-obsequios > .icono-regalo { width: 46px; height: 46px; margin-bottom: -4px; background: #fff; }
+.codigo-novios { font-weight: 500; font-size: 15px; letter-spacing: .06em; margin-top: 14px !important; }
+.cuenta .icono-regalo { width: 30px; height: 30px; margin: 0 auto 10px; background: #fff; opacity: .8; }
+.cuenta { margin-top: 26px; padding: 18px; border-top: 1px solid rgba(255, 255, 255, .35); }
+.cuenta p { line-height: 1.7; overflow-wrap: anywhere; }
+.cuenta .numero { font-size: 18px; letter-spacing: .12em; font-weight: 500; }
+.copiar {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font: 500 11px var(--f-texto);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.copiar:hover { background: #fff; color: var(--acento); }
+.yappy { margin-top: 18px; }
+#invitacion :is(.sec-obsequios, .sec-vestimenta, .sec-aviso) .boton { background: #fff; color: var(--acento); border-color: #fff; }
+
+/* ---------- Puestos ---------- */
+.puestos-nombre { font-family: var(--f-script); font-size: clamp(34px, 9vw, 44px); line-height: 1.2; overflow-wrap: anywhere; }
+.puestos-texto, .puestos-unidad { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; }
+.puestos-numero { font-family: var(--f-titulo); font-size: 72px; line-height: 1.1; color: var(--acento); }
+.puestos-aviso { font-family: var(--f-titulo); font-style: italic; font-size: 18px; }
+
+/* ---------- Confirmar asistencia ---------- */
+.aviso-rsvp { font-size: 13px; margin-bottom: 26px !important; }
+.rsvp-caja:focus { outline: none; }
+.formulario { display: flex; flex-direction: column; gap: 22px; text-align: left; }
+.formulario fieldset { border: 0; }
+.formulario label, .formulario legend { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; }
+/* Formulario sencillo: campos con línea abajo, opciones en recuadros y botón rectangular */
+.sec-rsvp { --linea-form: color-mix(in srgb, var(--texto) 30%, transparent); }
+.formulario input[type="text"], .formulario select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--linea-form);
+  border-radius: 0;
+  background: transparent;
+  font: 16px var(--f-texto);
+  color: var(--texto);
+}
+.formulario textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px;
+  border: 1px solid var(--linea-form);
+  border-radius: 0;
+  background: transparent;
+  font: 16px var(--f-texto);
+  color: var(--texto);
+  resize: vertical;
+}
+.formulario :is(input, textarea, select):focus { outline: none; border-color: var(--acento); }
+.formulario :is(input, textarea, select):focus-visible { box-shadow: 0 2px 0 var(--acento); }
+.opciones { display: flex; gap: 10px; }
+.opciones label { margin: 0; flex: 1; cursor: pointer; }
+.opciones input { position: absolute; opacity: 0; width: 0; }
+.opciones span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 6px;
+  border: 1px solid var(--linea-form);
+  border-radius: 0;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-align: center;
+  transition: background .2s, color .2s;
+}
+.formulario .rsvp-acciones { justify-content: flex-start; margin-top: 8px; }
+#invitacion .formulario .boton { border-radius: 0; box-shadow: none; padding: 12px 26px; }
+.opciones input:checked + span { background: var(--acento); border-color: var(--acento); color: #fff; }
+.opciones input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+.rsvp-error { color: #a3262a; font-size: 14px; }
+.rsvp-error:empty { display: none; }
+.rsvp-acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.formulario .rsvp-acciones { margin-top: 0; }
+.gracias-rsvp { font-family: var(--f-script); font-size: 34px; color: var(--acento); }
+.rsvp-mensaje { font-style: italic; overflow-wrap: anywhere; }
+.calendario { margin-top: 26px; }
+.calendario-titulo { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+
+/* ---------- Playlist, álbum y contacto ---------- */
+.icono {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 10px;
+  background: var(--acento);
+}
+.icono-musica { -webkit-mask: url("img/musica.svg") center / contain no-repeat; mask: url("img/musica.svg") center / contain no-repeat; }
+.icono-camara { -webkit-mask: url("img/camara.svg") center / contain no-repeat; mask: url("img/camara.svg") center / contain no-repeat; }
+.icono-regalo { -webkit-mask: url("img/regalo.svg") center / contain no-repeat; mask: url("img/regalo.svg") center / contain no-repeat; }
+.sec-album .icono-camara { width: 46px; height: 46px; }
+.divisor { width: 70px; margin: 22px auto 0; border: 0; border-top: 1px solid var(--texto); opacity: .35; }
+.sec-playlist {
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--detalle) 22%, transparent), transparent 70%);
+}
+.qr {
+  width: 208px;
+  margin: 28px auto 0;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--detalle) 30%, transparent);
+}
+.qr img, .qr canvas { display: block; width: 176px !important; height: 176px !important; }
+.qr-nota { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; margin-top: 14px !important; }
+.sec-contacto { padding-top: 24px; }
+
+/* ---------- Cierre ---------- */
+.sec-cierre { padding-bottom: 40px; }
+/* Espacio al final de la página para el botón flotante de música */
+.sec:last-child { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.sec-cierre .sec-titulo { font-size: clamp(46px, 13vw, 60px); }
+.cierre-foto { margin: 0 -24px 24px; }
+.cierre-foto img, .cierre-foto .foto-vacia { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; display: block; }
+.sec-cierre p { font-family: var(--f-titulo); font-style: italic; font-size: 19px; }
+
+/* ---------- Botones ---------- */
+#invitacion .boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 12px 30px;
+  border: 1px solid var(--acento);
+  border-radius: 999px;
+  background: var(--acento);
+  color: #fff;
+  font: 500 11px var(--f-texto);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--acento) 30%, transparent);
+  transition: transform .2s, box-shadow .2s;
+}
+#invitacion .boton:hover { transform: translateY(-1px); box-shadow: 0 8px 20px color-mix(in srgb, var(--acento) 40%, transparent); }
+#invitacion .boton:disabled { opacity: .6; cursor: wait; }
+#invitacion .rsvp-acciones .boton { margin-top: 0; }
+#invitacion .boton-secundario { background: transparent; color: var(--acento); box-shadow: none; }
+
+/* ---------- Paleta de colores (vestimenta) ---------- */
+.paleta { margin: 26px 0 18px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .35); }
+.sec-vestimenta p.paleta-titulo { font-family: var(--f-texto); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; margin-bottom: 16px; }
+.paleta-colores { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; max-width: 280px; margin: 0 auto; }
+.paleta-colores li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.paleta-circulo { width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.paleta-nombre { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.3; }
+
+/* Frase "Caminaremos juntos hacia el altar" y firma de la historia */
+.historia .bloque p:nth-last-child(-n+2) { font-family: var(--f-script); font-size: 26px; line-height: 1.3; }
+.historia .bloque p:nth-last-child(2) { margin-top: 22px; }
+.historia .bloque { max-width: 340px; }
+
+/* Ramo de orquídeas en las esquinas: más pequeño para no tapar el texto */
+.con-esquina .adorno { width: 150px; height: 190px; }
+.con-esquina .adorno-der { top: -40px; right: -46px; }
+.con-esquina .adorno-abajo { bottom: -50px; left: -52px; }
+
+/* Fondo de terraza frente al mar con un velo marfil para que el texto se lea bien */
+body.con-fondo::before {
+  background: linear-gradient(rgba(var(--velo-rgb, 246, 241, 232), .62), rgba(var(--velo-rgb, 246, 241, 232), .62)), var(--fondo) var(--img-fondo) center / cover no-repeat;
+}
+body .tarjeta.tarjeta-entrada {
+  background: linear-gradient(rgba(var(--velo-rgb, 246, 241, 232), .45), rgba(var(--velo-rgb, 246, 241, 232), .45)), var(--fondo) var(--img-fondo, none) center / cover no-repeat;
+}
+
+/* ---------- Flores (durazno, azul y crema) recortadas en 4 piezas ----------
+   flores-arriba: guirnalda bajo los títulos · flores-izq / flores-der: ramos verticales en la portada
+   flores-abajo: guirnalda en forma de sonrisa que cierra padres y despedida */
+.con-separador .sec-titulo::after { width: 190px; height: 72px; margin: 8px auto 16px; }
+.con-esquina .adorno { width: 92px; height: 245px; opacity: 1; background-size: contain; background-repeat: no-repeat; }
+.con-esquina .adorno-der { top: -8px; right: -22px; left: auto; transform: none; background-image: url("../../media/flores-der.webp"); background-position: top right; }
+.con-esquina .adorno-abajo { bottom: -70px; left: -22px; right: auto; transform: none; background-image: url("../../media/flores-izq.webp"); background-position: bottom left; }
+.sec-cierre::after {
+  content: "";
+  display: block;
+  width: min(300px, 80%);
+  aspect-ratio: 620 / 220;
+  margin: 8px auto 0;
+  background: url("../../media/flores-abajo.webp") center / contain no-repeat;
+}
+.sec-cierre::after { margin-top: 22px; }
+
+/* Menos flores: la guirnalda solo bajo "Con la bendición de Dios…"; los demás títulos llevan la ramita fina */
+#invitacion .sec-padres .sec-titulo::after {
+  -webkit-mask: none;
+  mask: none;
+  width: 190px;
+  height: 72px;
+  margin: 8px auto 16px;
+  background: url("../../media/flores-arriba.webp") center / contain no-repeat;
+}
+
+
+/* ---------- XV · Quintas de Versalles: lila, salvia, verde y crema ---------- */
+body.con-fondo::before { background: #fef3e2; }
+.sec-portada .tarjeta { background: #9fc0a8 url("../../media/flores-salvia.jpg") center / 100% 100% no-repeat !important; }
+.sec-portada .tarjeta .adorno { display: none; }
+.tarjeta-entrada { font-weight: 500; }
+.tarjeta-nombres .nombre { font-size: clamp(68px, 20vw, 96px); }
+.tarjeta-nombres .apellido { font-family: var(--f-script); font-size: clamp(48px, 14vw, 68px); letter-spacing: 0; text-transform: none; line-height: 1.2; }
+
+.sec-portada .sello { display: none; }
+.sec-portada .hero-foto { aspect-ratio: 2 / 3; }
+
+/* Marco dorado con la pluma: imagen completa, texto dentro del recuadro blanco */
+.sec-invitacion {
+  aspect-ratio: 736 / 1463;
+  padding: 0 19%;
+  display: flex; flex-direction: column; justify-content: center;
+  background: url("../../media/marco-dorado-margen.jpg") center / 100% 100% no-repeat;
+}
+#invitacion .sec-invitacion .sec-titulo { font-family: var(--f-script); font-size: clamp(42px, 12vw, 56px); letter-spacing: 0; text-transform: none; }
+.sec-invitacion .sec-titulo::after { display: none; }
+.sec-invitacion .texto-invitacion { font-size: clamp(19px, 5.4vw, 25px); line-height: 1.55; margin-top: 16px; }
+
+/* Glicinas arriba, texto debajo de las flores */
+.sec-cuenta_regresiva { padding: 36px 16px; background: #d5b9e6; }
+.cr-subtitulo { color: #064636; font-size: 34px; }
+.sec-lugares, .sec-rsvp {
+  aspect-ratio: 536 / 787;
+  background: url("../../media/glicinas.jpg") center / 100% 100% no-repeat;
+  display: flex; flex-direction: column; justify-content: flex-end; padding: 0 30px 70px;
+}
+.momento h3 { font-size: 27px; }
+.momento p { font-size: 17px; font-weight: 500; }
+
+.galeria-fotos > * { aspect-ratio: 2 / 3; }
+
+/* Regalos: flores arriba y abajo, texto directo sobre el salvia */
+.sec-vestimenta { padding: 56px 30px; }
+.sec-obsequios {
+  min-height: min(178vw, 925px);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 150px 40px;
+  background: url("../../media/flores-salvia.jpg") center / 100% 100% no-repeat;
+}
+.sec-vestimenta::before, .sec-obsequios::before, .sec-vestimenta::after { display: none !important; }
+.sec-vestimenta, .sec-obsequios, .sec-vestimenta .sec-titulo, .sec-obsequios .sec-titulo { color: var(--texto) !important; }
+#invitacion .sec-obsequios .sec-titulo::after { background: var(--texto); }
+.sec-obsequios > .icono-regalo { background: var(--texto); }
+.sec-obsequios > p { font-weight: 500; font-size: 15px; }
+.vestimenta-codigo { font-size: 28px; letter-spacing: .14em; margin-top: 8px !important; }
+
+.plegado { width: min(100%, 300px); margin: 14px auto 0; }
+.plegado summary { display: flex; align-items: center; justify-content: center; list-style: none; cursor: pointer; }
+.plegado summary::-webkit-details-marker { display: none; }
+#invitacion .sec-obsequios .plegado summary { background: var(--texto); border-color: var(--texto); color: #fef3e2; width: 100%; }
+.sec-obsequios .cuenta { margin-top: 10px; background: #fef3e2; border: 1px solid #b58bc6; border-radius: 14px; }
+.sec-obsequios .cuenta .icono-regalo { display: none; }
+.sec-obsequios .copiar { border-color: var(--texto); color: var(--texto); }
+.sec-obsequios .copiar:hover { background: var(--texto); color: #fef3e2; }
+
+/* Confirmación */
+.sec-rsvp::before { content: "Confirma tu asistencia"; display: block; font-family: var(--f-script); font-size: 46px; line-height: 1.15; margin-bottom: 14px; }
+.sec-rsvp .rsvp-invita { font-size: 16px; font-weight: 500; margin-bottom: 18px; }
+.pase-rsvp { margin-top: 22px; }
+.pase-rsvp-nombre { font-family: var(--f-script); font-size: 38px; line-height: 1.2; overflow-wrap: anywhere; }
+.pase-rsvp-puestos { font-size: 13px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; }
+
+#invitacion footer.sec-cierre { background-image: none; }
+
+/* ---------- Sin cortes: cada sección se funde sobre la anterior ---------- */
+#invitacion .sec:not(.sec-portada) {
+  --funde: 76px;
+  margin-top: calc(-1 * var(--funde));
+  background-color: var(--fondo);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--funde));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--funde));
+}
+#invitacion .sec.sec-invitacion { --funde: 56px; }
+#invitacion .sec.sec-cuenta_regresiva { background-color: #d5b9e6; padding: 100px 16px 100px; }
+#invitacion .sec.sec-galeria, #invitacion .sec.sec-vestimenta { padding-top: 96px; }
+#invitacion .sec.sec-vestimenta { padding-bottom: 100px; }
+#invitacion .sec.sec-cierre { padding-top: 104px; }
+/* Al bajar aparece el contenido, no el fondo (así no se abren huecos) */
+#invitacion .sec.aparece { opacity: 1; transform: none; }
+.sec.aparece > * { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+.sec.aparece.visible > * { opacity: 1; transform: none; }
+
+/* ---------- Nombre sobre la foto ---------- */
+.sec-portada .hero-foto .nombre-en-foto {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: 62px; margin: 0; padding: 0 12px;
+  font-family: var(--f-script); font-weight: 400; font-size: clamp(46px, 13vw, 66px); line-height: 1.25; overflow-wrap: anywhere;
+  color: #fff6e6; text-shadow: 0 2px 4px rgba(3, 40, 30, .9), 0 0 18px rgba(3, 40, 30, .85), 0 0 30px rgba(201, 160, 80, .55);
+  animation: brillo-nombre 3s ease-in-out infinite alternate;
+}
+@keyframes brillo-nombre { to { text-shadow: 0 2px 4px rgba(3, 40, 30, .9), 0 0 18px rgba(3, 40, 30, .85), 0 0 34px rgba(255, 224, 150, .95); } }
+
+/* ---------- Foto principal: acercamiento lento, destellos y brillo que pasa ---------- */
+.sec-portada .hero-foto img { transform-origin: 50% 25%; animation: acercar 12s ease-in-out infinite alternate; }
+body.invitacion-cerrada .sec-portada .hero-foto img { animation: none; opacity: 0; }
+.sec-portada .hero-foto img { transition: opacity 1.6s ease; }
+@keyframes acercar { to { transform: scale(1.09); } }
+#invitacion .sec-portada .hero-foto::after {
+  background:
+    linear-gradient(115deg, transparent 42%, rgba(255, 244, 214, .38) 50%, transparent 58%) 0 0 / 300% 100% no-repeat;
+  animation: destello 6s ease-in-out infinite;
+}
+@keyframes destello { 0%, 40% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
+.sec-portada .hero-foto::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 22%, #fff 0 1.5px, rgba(255,240,190,.6) 3px, transparent 8px),
+    radial-gradient(circle at 86% 16%, #fff 0 2px, rgba(255,240,190,.6) 4px, transparent 10px),
+    radial-gradient(circle at 78% 70%, #fff 0 1.5px, rgba(255,240,190,.6) 3px, transparent 8px),
+    radial-gradient(circle at 22% 82%, #fff 0 2px, rgba(255,240,190,.6) 4px, transparent 10px),
+    radial-gradient(circle at 62% 88%, #fff 0 1px, rgba(255,240,190,.6) 2px, transparent 6px),
+    radial-gradient(circle at 10% 58%, #fff 0 1px, rgba(255,240,190,.6) 2px, transparent 6px);
+  animation: titilar 2.4s ease-in-out infinite alternate;
+}
+@keyframes titilar { from { opacity: .15; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .sec-portada .hero-foto img, .sec-portada .hero-foto::before, .sec-portada .hero-foto::after, .sec-portada .hero-foto .nombre-en-foto { animation: none; }
+}
+
+/* ---------- Dress code: ilustración y colores ---------- */
+#invitacion .sec.sec-galeria { padding-bottom: 100px; }
+.sec-vestimenta .vestimenta-ilustracion { width: min(78%, 270px); height: auto; margin: 0 auto 10px; padding: 0; background: none; border-radius: 0; mix-blend-mode: multiply; }
+#invitacion .sec-vestimenta .paleta { margin-top: 26px; }
+#invitacion .sec-vestimenta .paleta-titulo { font-size: 20px; font-weight: 500; margin-bottom: 14px; }
+.sec-vestimenta .paleta-colores { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.sec-vestimenta .paleta-circulo { display: block; width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(6, 70, 54, .18); }
+.sec-vestimenta .paleta-nombre { display: block; min-width: 52px; font-size: 11px; font-weight: 500; }
+#invitacion .sec-vestimenta > p:last-child:not(.vestimenta-codigo) { display: inline-block; margin-top: 22px; padding: 10px 18px; border: 1px solid #b58bc6; border-radius: 999px; font-size: 16px; font-weight: 500; }
+#invitacion .sec-vestimenta .paleta { margin-top: 8px; padding-top: 0; border: 0; }
+#invitacion .sec-vestimenta .paleta-titulo { font-family: var(--f-titulo); font-size: 22px; font-style: italic; letter-spacing: 0; text-transform: none; }
+#invitacion .sec-vestimenta .paleta-colores { flex-wrap: nowrap; gap: 8px; padding: 0; }
+.sec-vestimenta .paleta-nombre { min-width: 56px; font-size: 10px; letter-spacing: .04em; }
+
+/* Música: solo el botón flotante (el bloque queda oculto para no cortar el diseño) */
+#invitacion .sec.sec-musica { display: none; }
+/* Frase de la portada: más grande, en negrita y con halo crema para que se lea sobre el fondo */
+.sec-portada .tarjeta .tarjeta-texto, .sec-portada .tarjeta .tarjeta-texto p {
+  font-family: var(--f-titulo); font-style: italic; font-weight: 700; font-size: clamp(22px, 6.2vw, 27px); line-height: 1.35;
+  color: #032d22; text-shadow: 0 0 4px #fef3e2, 0 0 10px #fef3e2, 0 0 18px #fef3e2;
+  position: relative; z-index: 1;
+}
+
+/* Ilustración más pequeña y colores centrados */
+.sec-vestimenta .vestimenta-ilustracion { width: min(52%, 180px); }
+#invitacion .sec-vestimenta .paleta { width: 100%; margin-left: auto; margin-right: auto; padding-left: 0; padding-right: 0; }
+#invitacion .sec-vestimenta .paleta-colores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 340px; margin: 0 auto; padding: 0; }
+.sec-vestimenta .paleta-colores li { min-width: 0; text-align: center; }
+.sec-vestimenta .paleta-nombre { min-width: 0; letter-spacing: 0; }
+
+/* Confirmación: puestos reservados, nombre, cantidad y envío por WhatsApp */
+#invitacion .sec.sec-rsvp { aspect-ratio: auto; justify-content: flex-start; padding: 210px 36px 120px; }
+#invitacion .sec-rsvp::before { display: none; }
+.sec-rsvp .reservado { margin-bottom: 26px; }
+.sec-rsvp .reservado-texto { font-size: 13px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+.sec-rsvp .reservado-numero { font-family: var(--f-titulo); font-size: 76px; font-weight: 500; line-height: 1.1; margin: 0; }
+.sec-rsvp .sec-titulo::after { display: none; }
+.sec-rsvp .sec-titulo { margin-bottom: 18px; }
+.formulario-wa { width: 100%; max-width: 320px; margin: 0 auto; padding: 22px 20px; background: rgba(254, 243, 226, .92); border: 1px solid #b58bc6; border-radius: 16px; gap: 18px; }
+#invitacion .formulario-wa label { font-weight: 500; }
+#invitacion .formulario-wa .boton { border-radius: 999px; width: 100%; background: var(--texto); border-color: var(--texto); color: #fef3e2; }
+#invitacion .sec.sec-rsvp { padding-top: 250px; }
+.sec-rsvp .reservado, .sec-rsvp .sec-titulo { text-shadow: 0 0 5px #fef3e2, 0 0 12px #fef3e2, 0 0 20px #fef3e2; }
+.sec-rsvp .reservado-texto { font-weight: 700; }
+
