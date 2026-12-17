@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Puestos · Sandra Patricia</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #064636; color: #fef3e2; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; text-align: center; }
+  main { max-width: 420px; margin: 0 auto; padding: 36px 20px; }
+  h1 { font: 400 30px Georgia, serif; color: #d5b9e6; margin: 0 0 6px; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 30px 0 8px; }
+  .stepper button { width: 60px; height: 60px; border-radius: 50%; border: 1px solid #d5b9e6; background: transparent; color: #d5b9e6; font-size: 30px; cursor: pointer; }
+  output { min-width: 90px; font: 500 72px Georgia, serif; }
+  input { width: 100%; margin: 24px 0 14px; padding: 12px; border-radius: 8px; border: 1px solid rgba(254,243,226,.35); background: #0c5a46; color: inherit; font-size: 14px; }
+  .btn { display: block; width: 100%; margin-top: 10px; padding: 14px; border: 0; border-radius: 999px; background: #7d5a92; color: #fef3e2; font: 600 14px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+  .verde { background: #1f7a4d; }
+  .linea { background: transparent; border: 1px solid rgba(254,243,226,.45); }
+  #aviso { color: #d5b9e6; min-height: 22px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Puestos reservados</h1>
+  <p>Elige cuántos puestos lleva la invitación y envía el enlace.</p>
+  <div class="stepper">
+    <button type="button" id="menos" aria-label="Quitar un puesto">−</button>
+    <output id="cantidad" aria-live="polite">1</output>
+    <button type="button" id="mas" aria-label="Agregar un puesto">+</button>
+  </div>
+  <p id="unidad">puesto</p>
+  <input id="enlace" readonly aria-label="Enlace de la invitación">
+  <button type="button" class="btn" id="copiar">Copiar enlace</button>
+  <a class="btn verde" id="whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  <a class="btn linea" id="ver" target="_blank" rel="noopener">Ver invitación</a>
+  <p id="aviso" role="status"></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let puestos = 1;
+function pintar() {
+  const u = new URL('./', location.href);
+  u.search = '?p=' + puestos;
+  u.hash = '';
+  const unidad = puestos === 1 ? 'puesto' : 'puestos';
+  $('cantidad').textContent = puestos;
+  $('unidad').textContent = unidad;
+  $('enlace').value = u.href;
+  $('ver').href = u.href;
+  $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(
+    `Te invito a mis XV años, soy Sandra Patricia: viernes 22 de enero de 2027, 7:30 p. m., Área social de Quintas de Versalles. Hemos reservado para ti ${puestos} ${unidad}. Tu invitación: ${u.href}`);
+  $('aviso').textContent = '';
+}
+$('menos').onclick = () => { puestos = Math.max(1, puestos - 1); pintar(); };
+$('mas').onclick = () => { puestos = Math.min(20, puestos + 1); pintar(); };
+$('copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText($('enlace').value); $('aviso').textContent = 'Enlace copiado.'; }
+  catch (e) { $('enlace').select(); $('aviso').textContent = 'Selecciona el enlace y cópialo a mano.'; }
+};
+pintar();
+</script>
+</body>
+</html>
