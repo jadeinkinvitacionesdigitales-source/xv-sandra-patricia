@@ -1,7 +1,7 @@
 {
-  "slug": "xv-sandra-patricia",
+  "slug": "xv-camila-reyes",
   "tipo": "xv",
-  "titulo": "XV años de Sandra Patricia",
+  "titulo": "XV años de Camila Reyes Lozano",
   "fecha_hora": "2027-01-22T19:30:00-05:00",
   "fecha_fin": "2027-01-23T00:30:00-05:00",
   "plantilla": "lienzo",
@@ -10,7 +10,7 @@
   "config": {
     "idioma": "es",
     "nombres": {
-      "principal": "Sandra Patricia",
+      "principal": "Camila Reyes Lozano",
       "conector": "&"
     },
     "colores": {
@@ -29,7 +29,7 @@
     },
     "contacto_whatsapp": "+507 6417-4009",
     "compartir": {
-      "titulo": "Sandra Patricia · Mis XV",
+      "titulo": "Camila Reyes Lozano · Mis XV",
       "descripcion": "22.01.2027 · 7:30 p. m. · Área social de Quintas de Versalles",
       "imagen": "media/vista-previa.jpg"
     },
@@ -41,7 +41,7 @@
         "antetitulo": "Mis XV años",
         "texto": "Una noche para recordar toda la vida.",
         "boton": "Abrir invitación",
-        "nombre_en_foto": "Sandra Patricia"
+        "nombre_en_foto": "Camila Reyes Lozano"
       },
       {
         "tipo": "musica",
